@@ -6,7 +6,6 @@
 #include <chrono>
 #include <sstream>
 #include <vector>
-#include <algorithm>
 using namespace std;
 
 double* gettable(int range);
@@ -16,36 +15,38 @@ double* square(double tab[], int range);
 double* zakres(double *tab, double *tab_lowp, double *mean_tab, double *tab_squared, int range);
 void chart_four(double *tab, double *tab_lowp, double *mean_tab, double *tab_squared, const double *tab_range, int range);
 int* detekcja(const double* tab_squared, int range, int& lzalam);
+void doktor_vs_my(int zalamki_r[], vector<int> arr_valб, int dlugosc);
 vector<int> getannotation();
 
 int main() {
     int range = 650000-1;
     auto tStart = chrono::high_resolution_clock::now();
 
-    /*double* tab_main    = gettable(range);
+    double* tab_main    = gettable(range);
     double* tab_lowp    = lowp(tab_main, range);
     double* mean_tab    = meansignal(tab_lowp, range);
     double* tab_squared = square(mean_tab, range);
     double* tab_range = zakres(tab_main, tab_lowp, mean_tab, tab_squared, range);
-    double* tab_adnotation = getannotation(range);
+    vector<int> tab_adnotation = getannotation();
     //chart_four(tab_main, tab_lowp, mean_tab, tab_squared, tab_range, range);
 
     int lzalam = 0;
     int* zalamki_r = detekcja(tab_squared, range, lzalam);
+    int dlugosc;
 
     for (int i = 0; i < lzalam; i++) {
         cout << "Zalamek R #" << i + 1 << ": probka numer " << zalamki_r[i] << endl;
+        dlugosc = i;
     }
 
+    doktor_vs_my(zalamki_r, tab_adnotation, dlugosc);
 
     delete[] zalamki_r;
     delete[] tab_main;
     delete[] tab_lowp;
     delete[] mean_tab;
     delete[] tab_squared;
-    delete[] tab_range;*/
-
-    vector<int> tab_adnotation = getannotation();
+    delete[] tab_range;
 
     auto tEnd = chrono::high_resolution_clock::now();
 
@@ -65,7 +66,7 @@ double* gettable(int range) {
 
 string temp;
 
-    ifstream reader("samples.csv");
+    ifstream reader("samples_112.csv");
 
     getline(reader, temp);
     getline(reader, temp);
@@ -298,7 +299,7 @@ vector<int> getannotation() {
     string temp;
     vector<int> arr_val;
     char a[1634] = {0};
-    ifstream reader("annotations_124m.txt");
+    ifstream reader("annotations_112m.txt");
     for (int i = 0; reader.good() && i < 1634; i++) {
         getline(reader, temp);
         size_t val = temp.find(',');
@@ -315,3 +316,41 @@ vector<int> getannotation() {
     reader.close();
     return arr_val;
 }
+
+void doktor_vs_my(int zalamki_r[], vector<int> arr_val, int dlugosc) {
+    int tp = 0;
+    int fn = 0;
+
+    bool* used = new bool[dlugosc]{};
+
+    for (int lekarz : arr_val) {
+        int min_roznica = 55;
+        int index = -1;
+
+        for (int j = 0; j < dlugosc; j++) {
+            int roznica = abs(zalamki_r[j] - lekarz);
+
+            if (!used[j] && roznica < min_roznica) {
+                min_roznica = roznica;
+                index = j;
+            }
+        }
+
+        if (index != -1) {
+            tp++;
+            used[index] = true;
+        } else {
+            fn++;
+        }
+    }
+
+    int fp = dlugosc - tp;
+
+    cout << "TP: " << tp << endl;
+    cout << "FN: " << fn << endl;
+    cout << "FP: " << fp << endl;
+
+    delete[] used;
+}
+
+

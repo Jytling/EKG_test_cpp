@@ -298,9 +298,9 @@ vector<int> getannotation() {
     const vector<char> R_SYMBOLS = { 'N', 'L', 'R', 'A', 'a', 'J', 'S', 'V', 'F', 'e', 'j', 'n', 'E', '/', 'f', 'Q', '?', 'p' };
     string temp;
     vector<int> arr_val;
-    char a[1634] = {0};
+    char a[5000] = {0};
     ifstream reader("annotations_112m.txt");
-    for (int i = 0; reader.good() && i < 1634; i++) {
+    for (int i = 0; reader.good() && i < 5000; i++) {
         getline(reader, temp);
         size_t val = temp.find(',');
 
